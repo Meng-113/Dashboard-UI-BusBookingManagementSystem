@@ -1,0 +1,48 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 220 28% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 28% 15%;
+    --primary: 164 78% 34%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 35% 92%;
+    --secondary-foreground: 220 28% 15%;
+    --muted: 210 28% 92%;
+    --muted-foreground: 215 16% 40%;
+    --border: 210 25% 84%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 222 47% 11%;
+    --foreground: 210 40% 98%;
+    --card: 222 35% 15%;
+    --card-foreground: 210 40% 98%;
+    --primary: 164 80% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 222 32% 20%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 222 25% 20%;
+    --muted-foreground: 215 20% 75%;
+    --border: 223 20% 26%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "Manrope", "Segoe UI", sans-serif;
+    background-image: radial-gradient(circle at 10% 5%, rgba(16, 185, 129, 0.15), transparent 38%),
+      radial-gradient(circle at 90% 0%, rgba(245, 158, 11, 0.12), transparent 32%);
+    min-height: 100vh;
+  }
+}
