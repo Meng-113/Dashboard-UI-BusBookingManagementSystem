@@ -1,15 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Armchair, Pencil, Plus, RefreshCcw, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Pencil, Plus, RefreshCcw, Trash2 } from "lucide-react";
 import apiClient from "../api/apiClient";
-import SeatMap from "../components/SeatMap";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../components/ui/dialog";
 import { Input } from "../components/ui/input";
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "../components/ui/sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/ui/table";
-import { formatCellValue, getEntityId, parseSeatList, toArray } from "../utils/apiHelpers";
+import { formatCellValue, getEntityId, toArray } from "../utils/apiHelpers";
 
 const initialBookingForm = {
   passenger_name: "",
@@ -27,10 +25,6 @@ function BookingsPage() {
   const [editingBooking, setEditingBooking] = useState(null);
   const [formData, setFormData] = useState(initialBookingForm);
   const [submitting, setSubmitting] = useState(false);
-  const [seatSheetOpen, setSeatSheetOpen] = useState(false);
-  const [activeBooking, setActiveBooking] = useState(null);
-  const [selectedSeats, setSelectedSeats] = useState([]);
-  const [savingSeats, setSavingSeats] = useState(false);
 
   const fetchBookings = useCallback(async () => {
     try {
@@ -58,16 +52,6 @@ function BookingsPage() {
   useEffect(() => {
     fetchBookings();
   }, [fetchBookings]);
-
-  const seatMeta = useMemo(() => {
-    if (!activeBooking) {
-      return { totalSeats: 40, bookedSeats: [] };
-    }
-
-    const totalSeats = Number(activeBooking.total_seats || activeBooking.totalSeats || 40);
-    const bookedSeats = parseSeatList(activeBooking.booked_seats || activeBooking.bookedSeats || []);
-    return { totalSeats, bookedSeats };
-  }, [activeBooking]);
 
   const openCreateDialog = () => {
     setEditingBooking(null);
@@ -142,62 +126,12 @@ function BookingsPage() {
     }
   };
 
-  const openSeatSheet = (booking) => {
-    setActiveBooking(booking);
-    const currentSelection = parseSeatList(booking.selected_seats || booking.selectedSeats || []);
-    setSelectedSeats(currentSelection);
-    setSeatSheetOpen(true);
-  };
-
-  const toggleSeat = (seatNumber) => {
-    const isBooked = seatMeta.bookedSeats.includes(seatNumber);
-    if (isBooked) {
-      return;
-    }
-
-    setSelectedSeats((previous) => {
-      if (previous.includes(seatNumber)) {
-        return previous.filter((seat) => seat !== seatNumber);
-      }
-
-      return [...previous, seatNumber];
-    });
-  };
-
-  const saveSeatSelection = async () => {
-    if (!activeBooking) {
-      return;
-    }
-
-    const bookingId = getEntityId(activeBooking);
-    if (!bookingId) {
-      return;
-    }
-
-    try {
-      setSavingSeats(true);
-      await apiClient.put(`/bookings/${bookingId}`, {
-        ...activeBooking,
-        selected_seats: selectedSeats,
-      });
-      setSeatSheetOpen(false);
-      setActiveBooking(null);
-      fetchBookings();
-    } catch (requestError) {
-      setError("Unable to update seat selection.");
-    } finally {
-      setSavingSeats(false);
-    }
-  };
-
-  const sortedSelectedSeats = useMemo(() => [...selectedSeats].sort((a, b) => a - b), [selectedSeats]);
-
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Bookings Management</h1>
-          <p className="text-sm text-muted-foreground">Manage bookings and assign seats.</p>
+          <p className="text-sm text-muted-foreground">Manage bookings.</p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" onClick={fetchBookings}>
@@ -216,7 +150,7 @@ function BookingsPage() {
       <Card className="border-slate-200/80 bg-card/95 backdrop-blur dark:border-slate-800/80">
         <CardHeader>
           <CardTitle>Bookings</CardTitle>
-          <CardDescription>Each booking includes edit, delete, and seat selection actions.</CardDescription>
+          <CardDescription>Each booking includes edit and delete actions.</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
@@ -227,22 +161,20 @@ function BookingsPage() {
                 <TableHead>Route</TableHead>
                 <TableHead>Travel Date</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Selected Seats</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={7}>Loading bookings...</TableCell>
+                  <TableCell colSpan={6}>Loading bookings...</TableCell>
                 </TableRow>
               ) : bookings.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7}>No bookings found.</TableCell>
+                  <TableCell colSpan={6}>No bookings found.</TableCell>
                 </TableRow>
               ) : (
                 bookings.map((booking) => {
-                  const selected = parseSeatList(booking.selected_seats || booking.selectedSeats || []);
                   return (
                     <TableRow key={getEntityId(booking) || JSON.stringify(booking)}>
                       <TableCell>{formatCellValue(getEntityId(booking))}</TableCell>
@@ -262,13 +194,8 @@ function BookingsPage() {
                           {formatCellValue(booking.booking_status || booking.status || "pending")}
                         </Badge>
                       </TableCell>
-                      <TableCell>{selected.length ? selected.join(", ") : "-"}</TableCell>
                       <TableCell>
                         <div className="flex justify-end gap-2">
-                          <Button size="sm" variant="outline" onClick={() => openSeatSheet(booking)}>
-                            <Armchair className="mr-1 h-4 w-4" />
-                            Seats
-                          </Button>
                           <Button size="sm" variant="outline" onClick={() => openEditDialog(booking)}>
                             <Pencil className="h-4 w-4" />
                           </Button>
@@ -336,43 +263,6 @@ function BookingsPage() {
           </form>
         </DialogContent>
       </Dialog>
-
-      <Sheet open={seatSheetOpen} onOpenChange={setSeatSheetOpen}>
-        <SheetContent side="right" className="flex w-full flex-col sm:max-w-xl">
-          <SheetHeader>
-            <SheetTitle>Select Seats</SheetTitle>
-            <SheetDescription>
-              Booking ID: {formatCellValue(getEntityId(activeBooking || {}))} | Passenger:{" "}
-              {formatCellValue(activeBooking?.passenger_name || activeBooking?.passengerName)}
-            </SheetDescription>
-          </SheetHeader>
-
-          <div className="mt-4 flex-1 space-y-4 overflow-y-auto pr-1">
-            <SeatMap
-              totalSeats={seatMeta.totalSeats}
-              bookedSeats={seatMeta.bookedSeats}
-              selectedSeats={selectedSeats}
-              onToggleSeat={toggleSeat}
-            />
-
-            <div className="rounded-md border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900">
-              <p className="text-sm font-semibold">Selected seats ({sortedSelectedSeats.length})</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {sortedSelectedSeats.length > 0 ? sortedSelectedSeats.join(", ") : "No seats selected"}
-              </p>
-            </div>
-          </div>
-
-          <SheetFooter className="border-t pt-4">
-            <Button variant="secondary" onClick={() => setSeatSheetOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={saveSeatSelection} disabled={savingSeats}>
-              {savingSeats ? "Saving..." : "Save Seats"}
-            </Button>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
     </div>
   );
 }

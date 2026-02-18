@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { cn } from "../lib/utils";
 
-function SeatMap({ totalSeats = 40, bookedSeats = [], selectedSeats = [], onToggleSeat }) {
+function SeatMap({ totalSeats = 40, bookedSeats = [], selectedSeats = [], onToggleSeat, readOnly = false }) {
   const seats = useMemo(() => Array.from({ length: totalSeats }, (_, index) => index + 1), [totalSeats]);
   const bookedSet = useMemo(() => new Set(bookedSeats), [bookedSeats]);
   const selectedSet = useMemo(() => new Set(selectedSeats), [selectedSeats]);
@@ -36,20 +36,25 @@ function SeatMap({ totalSeats = 40, bookedSeats = [], selectedSeats = [], onTogg
 
                 const isBooked = bookedSet.has(seatNumber);
                 const isSelected = selectedSet.has(seatNumber);
+                const isDisabled = readOnly || isBooked;
 
                 return (
                   <button
                     key={`seat-${seatNumber}`}
                     type="button"
-                    onClick={() => onToggleSeat(seatNumber)}
-                    disabled={isBooked}
+                    onClick={() => onToggleSeat?.(seatNumber)}
+                    disabled={isDisabled}
                     className={cn(
                       "h-10 rounded-md border text-xs font-semibold transition-colors",
                       isBooked && "cursor-not-allowed border-red-300 bg-red-100 text-red-700 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300",
+                      readOnly &&
+                        !isBooked &&
+                        "cursor-default border-slate-300 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200",
                       isSelected &&
                         !isBooked &&
                         "border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700",
-                      !isBooked &&
+                      !readOnly &&
+                        !isBooked &&
                         !isSelected &&
                         "border-slate-300 bg-white text-slate-700 hover:border-emerald-500 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                     )}
@@ -72,10 +77,12 @@ function SeatMap({ totalSeats = 40, bookedSeats = [], selectedSeats = [], onTogg
           <span className="h-3 w-3 rounded bg-red-300 ring-1 ring-red-400 dark:bg-red-800 dark:ring-red-700" />
           Booked
         </span>
-        <span className="inline-flex items-center gap-2">
-          <span className="h-3 w-3 rounded bg-emerald-600 ring-1 ring-emerald-700" />
-          Selected
-        </span>
+        {!readOnly && (
+          <span className="inline-flex items-center gap-2">
+            <span className="h-3 w-3 rounded bg-emerald-600 ring-1 ring-emerald-700" />
+            Selected
+          </span>
+        )}
       </div>
     </div>
   );

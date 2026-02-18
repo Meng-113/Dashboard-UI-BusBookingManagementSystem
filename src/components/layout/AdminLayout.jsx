@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Bus,
   CalendarDays,
@@ -17,7 +17,6 @@ import Sidebar from "./Sidebar";
 function AdminLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
 
   const navItems = useMemo(
     () => [
@@ -33,14 +32,6 @@ function AdminLayout() {
     []
   );
 
-  useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-  }, [darkMode]);
-
   return (
     <div className="min-h-screen">
       <Sidebar
@@ -52,11 +43,7 @@ function AdminLayout() {
       />
 
       <div className={cn("min-h-screen transition-all", collapsed ? "lg:pl-20" : "lg:pl-72")}>
-        <HeaderBar
-          onOpenMobileMenu={() => setMobileOpen(true)}
-          darkMode={darkMode}
-          onToggleDarkMode={() => setDarkMode((previous) => !previous)}
-        />
+        <HeaderBar onOpenMobileMenu={() => setMobileOpen(true)} />
         <main className="p-4 sm:p-6">
           <Outlet />
         </main>

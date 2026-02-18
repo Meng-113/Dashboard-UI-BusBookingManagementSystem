@@ -1,4 +1,4 @@
-import { Menu, Moon, Search, Sun, UserCircle2 } from "lucide-react";
+import { Menu, UserCircle2 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { Button } from "../ui/button";
 import {
@@ -9,9 +9,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { Input } from "../ui/input";
 
-function HeaderBar({ onOpenMobileMenu, darkMode, onToggleDarkMode }) {
+function HeaderBar({ onOpenMobileMenu }) {
   const { user, logout } = useAuth();
 
   return (
@@ -19,15 +18,6 @@ function HeaderBar({ onOpenMobileMenu, darkMode, onToggleDarkMode }) {
       <div className="flex items-center gap-3">
         <Button variant="outline" size="icon" className="lg:hidden" onClick={onOpenMobileMenu}>
           <Menu className="h-4 w-4" />
-        </Button>
-
-        <div className="relative hidden w-full max-w-md md:block">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input className="pl-9" placeholder="Search bookings, routes, users..." />
-        </div>
-
-        <Button variant="ghost" size="icon" onClick={onToggleDarkMode}>
-          {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </Button>
 
         <DropdownMenu>

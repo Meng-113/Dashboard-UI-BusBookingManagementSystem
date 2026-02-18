@@ -28,8 +28,9 @@ export function getEntityId(entity) {
     entity?._id ??
     entity?.booking_id ??
     entity?.user_id ??
-    entity?.route_id ??
+    entity?.user_id ??
     entity?.schedule_id ??
+    entity?.route_id ??
     entity?.bus_id ??
     entity?.location_id ??
     entity?.operator_id ??
