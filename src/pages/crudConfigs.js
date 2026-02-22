@@ -68,7 +68,7 @@ export const usersConfig = {
     { name: "email", label: "Email", type: "email", required: true, placeholder: "user@email.com" },
     { name: "phone", label: "Phone", required: true, placeholder: "0812345678" },
     { name: "password", label: "Password", type: "password", required: true, placeholder: "******", createOnly: true },
-    { name: "role", label: "Role", required: true, placeholder: "admin / customer" },
+    { name: "role", label: "Role", required: true, options: ["customer", "admin"] },
   ],
 };
 

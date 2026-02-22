@@ -72,6 +72,29 @@ function EntityManager({ title, endpoint, fields, description }) {
     setFormData(initialFormData);
   };
 
+  const normalizeFieldOptions = (field) => {
+    if (!Array.isArray(field.options)) {
+      return [];
+    }
+
+    return field.options
+      .map((option) => {
+        if (typeof option === "string" || typeof option === "number") {
+          return { value: String(option), label: String(option) };
+        }
+
+        if (option && option.value !== undefined) {
+          return {
+            value: String(option.value),
+            label: option.label ? String(option.label) : String(option.value),
+          };
+        }
+
+        return null;
+      })
+      .filter(Boolean);
+  };
+
   const saveEntity = async (event) => {
     event.preventDefault();
     const payload = fields.reduce((accumulator, field) => {
@@ -218,14 +241,31 @@ function EntityManager({ title, endpoint, fields, description }) {
               return (
                 <div key={`field-${field.name}`} className="space-y-1">
                   <label className="text-sm font-semibold">{field.label}</label>
-                  <Input
-                    name={field.name}
-                    type={field.type || "text"}
-                    placeholder={field.placeholder || field.label}
-                    value={formData[field.name] ?? ""}
-                    onChange={onInputChange}
-                    required={field.required || false}
-                  />
+                  {Array.isArray(field.options) ? (
+                    <select
+                      name={field.name}
+                      className="flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                      value={formData[field.name] ?? ""}
+                      onChange={onInputChange}
+                      required={field.required || false}
+                    >
+                      {!field.required && <option value="">Select {field.label}</option>}
+                      {normalizeFieldOptions(field).map((option) => (
+                        <option key={`${field.name}-${option.value}`} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <Input
+                      name={field.name}
+                      type={field.type || "text"}
+                      placeholder={field.placeholder || field.label}
+                      value={formData[field.name] ?? ""}
+                      onChange={onInputChange}
+                      required={field.required || false}
+                    />
+                  )}
                 </div>
               );
             })}
